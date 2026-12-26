@@ -6,7 +6,7 @@ product  ->  its pack  ->  AssistForge  ->  the service the person chose
 
 A pack holds no logic of the product: each tool is a thin connector to an operation that the
 product also has without AI. The modules are small and import only those below them:
-`text`, then `numbers`, `passages`, `masking` and `services`, then `packs` and `replies`, then
+`text`, then `numbers`, `passages`, `masking`, `scope` and `services`, then `packs` and `replies`, then
 `search`, and with AI installed `server`, `models`, `chat` and `pictures`.
 
 ## What a model can do
@@ -17,6 +17,16 @@ product also has without AI. The modules are small and import only those below t
 - An assistant from outside gets its tools from the same server, so both have the same limits.
 - A question has a maximum of tokens and of turns. What it used is in the reply, and in the
   failure if there is none, so that the product can count a month.
+
+## What it answers about
+
+- Every conversation has a `Scope`: its subject, and what the person reads when a question is of
+  something else. The engine does not ask a model without one.
+- The rule goes after the instructions of the product. A question out of the subject gets the
+  fixed answer, whatever else the model wrote, and is not sent again with the next ones.
+- **The model decides what is of the subject**, so a clever question can get through, more so with
+  a small model. `scripts/ask_real.py` asks a real one questions of other subjects and counts.
+- An assistant from outside is told the rule, but its answers do not come through here.
 
 ## What leaves the computer
 
@@ -49,9 +59,11 @@ key. The product words each reason in the language of its user.
 ```python
 from assistforge.packs import Pack, Skill, Tool
 from assistforge.passages import from_markdown
+from assistforge.scope import Scope
 
 PACK = Pack(
     "shop",
+    Scope("the orders of this shop", "I can only help with orders."),
     instructions="You help the person who runs this shop.",
     skills=(Skill("late", "Orders that are late", "List the orders that are late."),),
     tools=lambda shop: [Tool(shop.show_order, "Show an order")],

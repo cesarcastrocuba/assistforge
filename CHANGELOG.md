@@ -4,6 +4,7 @@
 
 - Conversations with a model of any service, with a closed list of tools and a limit for each
   question.
+- Answers only about the subject that each product declares.
 - The same tools for an assistant from outside, by MCP.
 - Tables of pictures.
 - Search with whole questions and citations, without AI.

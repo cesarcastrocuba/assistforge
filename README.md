@@ -8,6 +8,7 @@ AssistForge brings what is the same for all of them:
 | `chat` | A conversation with a model of Anthropic, Google, OpenAI, LM Studio, Ollama or any service with the interface of OpenAI, with a limit for each question | Yes |
 | `server` | The same closed list of tools for an assistant from outside, by MCP | Yes |
 | `pictures` | The table of a picture, read by a model that has no tools | Yes |
+| `scope` | Answers only about the subject of the product, and a fixed answer for the rest | No |
 | `search` | Search in help, books or documents with whole questions, and each result with its place | No |
 | `masking` | Private data changed for labels before it is sent, and back when it is shown | No |
 | `numbers` | The numbers of an answer that no source has, or only a document | No |
@@ -41,6 +42,7 @@ for hit in index.search("How do I import my Excel?"):
 from assistforge.chat import Limits, start
 from assistforge.masking import Mask, Private
 from assistforge.packs import Tool
+from assistforge.scope import Scope
 from assistforge.services import Choice, ServiceName
 
 
@@ -55,6 +57,7 @@ chat = start(
 )
 reply = chat.ask(
     "What did Ana Ruiz order?",
+    scope=Scope("the orders of this shop", "I can only help with orders."),
     tools=[Tool(show_order, "Show an order")],
     limits=Limits(tokens=50_000),
 )

@@ -33,6 +33,7 @@ from assistforge.models import SECONDS, MakeModel, make_model, reason, web
 from assistforge.numbers import Origin, Source
 from assistforge.packs import Tool
 from assistforge.replies import Attachment, ModelFailure, Reason, Reply, Step
+from assistforge.scope import Scope, is_outside
 from assistforge.server import build_server
 from assistforge.services import Choice
 from assistforge.text import one_line, visible
@@ -92,6 +93,7 @@ class Chat:
         self,
         question: str,
         *,
+        scope: Scope,
         limits: Limits,
         instructions: str = "",
         tools: Sequence[Tool] = (),
@@ -101,6 +103,8 @@ class Chat:
     ) -> Reply:
         """Return the answer, after the tools that the model asks for.
 
+        A question out of ``scope`` gets the answer that the product wrote for it, whatever the
+        model said besides, and the conversation goes on as if it had not been asked.
         ``worded`` is what the model is sent in the place of ``question``, if it needs more
         words than the person wrote. ``about_files`` says what to do with the files; it can hold
         ``{names}``. It cannot be called inside an event loop: use ``ask_async`` there.
@@ -111,6 +115,7 @@ class Chat:
         return asyncio.run(
             self.ask_async(
                 question,
+                scope=scope,
                 limits=limits,
                 instructions=instructions,
                 tools=tools,
@@ -124,6 +129,7 @@ class Chat:
         self,
         question: str,
         *,
+        scope: Scope,
         limits: Limits,
         instructions: str = "",
         tools: Sequence[Tool] = (),
@@ -140,9 +146,12 @@ class Chat:
             raise ModelFailure(Reason.PRIVATE_PICTURES)
         usage, steps = RunUsage(), list[Step]()
         prompt = self._prompt(worded or question, attachments, about_files)
-        found = await self._run(prompt, instructions, tools, limits, usage, steps)
+        told = f"{instructions}\n\n{scope.told}".strip()
+        found = await self._run(prompt, told, tools, limits, usage, steps)
         if isinstance(found, Exception):
             raise ModelFailure(reason(found), tokens=usage.total_tokens) from found
+        if is_outside(found):
+            return Reply(scope.declined, tuple(steps), tokens=usage.total_tokens, out_of_scope=True)
         text = visible(self._shown(found)).strip()
         asked = {question: None, worded or question: None}
         self._sources += [Source(item, Origin.PERSON) for item in asked]
@@ -180,7 +189,7 @@ class Chat:
             try:
                 agent = Agent(
                     self.make(connection),
-                    instructions=told or None,
+                    instructions=told,
                     tools=offered,
                     model_settings=ModelSettings(max_tokens=limits.answer, timeout=SECONDS),
                 )
