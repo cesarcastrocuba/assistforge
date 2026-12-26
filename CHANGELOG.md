@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0 - unreleased
+
+- Conversations with a model of any service, with a closed list of tools and a limit for each
+  question.
+- The same tools for an assistant from outside, by MCP.
+- Tables of pictures.
+- Search with whole questions and citations, without AI.
+- Private data changed for labels before it is sent.
+- The numbers of an answer that have no source.
+- Packs, found by entry point.

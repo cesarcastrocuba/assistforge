@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "assistforge"
+version = "0.1.0"
+description = "The common AI engine of the forges: any model, closed lists of tools, search with citations, private data masked"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+# Nothing: search, masking, packs and the check of numbers work without AI installed.
+dependencies = []
+
+[project.optional-dependencies]
+# Conversations, tables of pictures and the MCP server; then one library for each kind of service.
+ai = ["httpx2>=2.7", "mcp>=2.3,<3", "pydantic>=2.10", "pydantic-ai-slim>=2.82,<3"]
+anthropic = ["assistforge[ai]", "pydantic-ai-slim[anthropic]>=2.82,<3"]
+google = ["assistforge[ai]", "pydantic-ai-slim[google]>=2.82,<3"]
+# Also LM Studio, Ollama and any other service with the interface of OpenAI.
+openai = ["assistforge[ai]", "pydantic-ai-slim[openai]>=2.82,<3"]
+all = ["assistforge[anthropic,google,openai]"]
+dev = ["assistforge[all]", "hypothesis>=6", "mypy>=2", "pytest>=8", "pytest-cov>=6", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+assistforge = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["A", "ARG", "B", "C4", "C90", "D", "E", "F", "I", "N", "PTH", "RUF", "S", "SIM", "T20", "UP", "W"]
+ignore = ["D203", "D213", "D107", "D105"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "S101", "S105", "S106", "ARG"]
+
+[tool.mypy]
+strict = true
+packages = ["assistforge"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["assistforge"]
+
+# Architecture rules of this repository: `coreforge arch-check` lists these local tests.
+[tool.coreforge.arch]
+rules = ["tests/test_boundary.py"]
