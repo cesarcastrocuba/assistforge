@@ -4,10 +4,14 @@ import pytest
 
 from assistforge import packs
 from assistforge.packs import ENTRY_POINT_GROUP, Pack, PackError, Skill, load_pack, pack_names
+from assistforge.scope import Scope
 from assistforge.services import AddressError, Choice, ServiceName
 
-GOOD = Pack("good", instructions="Be brief.", skills=(Skill("review", "Review it", "Review."),))
-OLD = Pack("old", pack_api=0)
+ORDERS = Scope("the orders of a shop", "I only know about orders.")
+GOOD = Pack(
+    "good", ORDERS, instructions="Be brief.", skills=(Skill("review", "Review it", "Review."),)
+)
+OLD = Pack("old", ORDERS, pack_api=0)
 HERE = "tests_packs_here"
 
 

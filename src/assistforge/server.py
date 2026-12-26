@@ -12,6 +12,7 @@ from mcp.server.mcpserver.prompts import Prompt
 from mcp_types import ToolAnnotations
 
 from assistforge.packs import Effect, Skill, Tool
+from assistforge.scope import Scope
 from assistforge.text import visible
 
 _HINTS: Final = {
@@ -28,10 +29,14 @@ def build_server(
     title: str = "",
     version: str = "0",
     instructions: str = "",
+    scope: Scope | None = None,
     tools: Iterable[Tool] = (),
     skills: Iterable[Skill] = (),
 ) -> MCPServer:
     """Return the server with these tools and no other, and no transport.
+
+    ``scope`` is told to the assistant from outside, but its answers do not come through here:
+    what keeps it to the subject is that no tool is about anything else.
 
     ``run("stdio")`` on it answers the program that started it, and opens no port.
 
@@ -45,7 +50,7 @@ def build_server(
     server = MCPServer(
         name,
         title=title or name,
-        instructions=instructions,
+        instructions=f"{instructions}\n\n{scope.rule}".strip() if scope else instructions,
         version=version,
         log_level="WARNING",
     )

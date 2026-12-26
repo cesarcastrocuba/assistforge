@@ -12,6 +12,7 @@ from typing import Any, Final
 
 from assistforge.masking import Private
 from assistforge.passages import Passage
+from assistforge.scope import Scope
 
 ENTRY_POINT_GROUP: Final = "assistforge.packs"
 PACK_API: Final = 1
@@ -72,6 +73,8 @@ class Pack:
     """What one product or kind of document adds. ``host`` is what the product hands over."""
 
     name: str
+    scope: Scope
+    """What it answers about; without one there is no pack."""
     instructions: str = ""
     skills: tuple[Skill, ...] = ()
     tools: Callable[[Any], Sequence[Tool]] = field(default=_none, repr=False)

@@ -48,9 +48,13 @@ class Reply:
     sources: tuple[Source, ...] = ()
     """What this question brought, and what the conversation had before it."""
     tokens: int = 0
+    out_of_scope: bool = False
+    """The question was not of the subject; the text is what the product says then."""
 
     def numbers(self) -> Traced:
         """Return the numbers of the answer that a person should look at."""
+        if self.out_of_scope:  # the product wrote it
+            return Traced()
         given = (Source(step.given, step.origin) for step in self.steps)
         return trace_numbers(self.text, (*self.sources, *given))
 
