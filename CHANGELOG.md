@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 - unreleased
+## [0.1.0] - 2026-12-27
 
 - Conversations with a model of any service, with a closed list of tools and a limit for each
   question.
