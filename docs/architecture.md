@@ -46,6 +46,8 @@ product also has without AI. The modules are small and import only those below t
   with a source can still be used for something else.
 - `check_citations`: the passages an answer cites that it was never given. It does not check that
   the passage says what the answer says.
+- `Attachment.page_numbers`: the real page of each text or picture, when the person attaches only
+  a part of a document, so that the model names the page the person can open.
 - Text in files, documents and names is told to the model as data. That lowers the risk that it
   follows an instruction hidden there; the limit that holds is the list of tools.
 

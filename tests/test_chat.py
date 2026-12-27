@@ -234,6 +234,33 @@ def test_a_file_is_data_with_its_pages(ask: Ask, model: SmallModel) -> None:
     assert HOSTILE not in json.dumps(model.asked[-1])
 
 
+def test_a_part_of_a_document_keeps_its_page_numbers(ask: Ask, model: SmallModel) -> None:
+    drawn = Attachment("plan.pdf", pictures=(b"a", b"b"), page_numbers=(3, 5))
+    ask("On page 5", attachments=[drawn])
+    parts = model.asked[0]["messages"][-1]["content"]
+    told = [part.get("text", "picture") for part in parts][-4:]
+    assert told == ["Picture of page 3:", "picture", "Picture of page 5:", "picture"]
+    written = Attachment("code.pdf", pages=("One", "Two"), page_numbers=(3, 5))
+    ask("On page 5", attachments=[written])
+    sent = json.dumps(model.asked[-1]["messages"][-1])
+    assert "Page 3:\\nOne" in sent
+    assert "Page 5:\\nTwo" in sent
+
+
+@pytest.mark.parametrize("numbers", [(3,), (3, 4, 5), (0, 1)])
+def test_page_numbers_that_do_not_match_are_refused(numbers: tuple[int, ...]) -> None:
+    with pytest.raises(ValueError, match="page_numbers"):
+        Attachment("plan.pdf", pictures=(b"a", b"b"), page_numbers=numbers)
+    with pytest.raises(ValueError, match="page_numbers"):
+        Attachment("plan.pdf", text="no pages", page_numbers=(1,))
+
+
+def test_a_page_that_was_attached_is_not_an_invented_number(ask: Ask) -> None:
+    file = Attachment("plan.pdf", pictures=(b"a",), page_numbers=(14,))
+    found = ask("Pages 14 and 15", attachments=[file]).numbers()
+    assert (found.from_documents, found.unknown) == (("14",), ("15",))
+
+
 def test_the_words_sent_can_be_other_than_the_question(
     ask: Ask, model: SmallModel, chat: Chat
 ) -> None:
