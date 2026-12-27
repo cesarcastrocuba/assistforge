@@ -56,6 +56,9 @@ product also has without AI. The modules are small and import only those below t
 `ModelFailure` has a `Reason` and never the words of the service, which could hold a part of the
 key. The product words each reason in the language of its user.
 
+A service has 3 minutes for each thing it writes. A model on this computer has 20, because without
+a graphics card it writes some words a second, and it is not asked again if it takes longer.
+
 ## Writing a pack
 
 ```python

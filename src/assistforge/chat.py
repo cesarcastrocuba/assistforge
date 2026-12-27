@@ -29,7 +29,7 @@ from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RunUsage
 
 from assistforge.masking import Mask
-from assistforge.models import SECONDS, MakeModel, make_model, reason, web
+from assistforge.models import MakeModel, make_model, reason, web
 from assistforge.numbers import Origin, Source
 from assistforge.packs import Tool
 from assistforge.replies import Attachment, ModelFailure, Reason, Reply, Step
@@ -191,7 +191,7 @@ class Chat:
                     self.make(connection),
                     instructions=told,
                     tools=offered,
-                    model_settings=ModelSettings(max_tokens=limits.answer, timeout=SECONDS),
+                    model_settings=ModelSettings(max_tokens=limits.answer),
                 )
                 found = await agent.run(
                     prompt,

@@ -398,6 +398,26 @@ def refusing(monkeypatch: pytest.MonkeyPatch) -> Callable[[int], list[httpx2.Req
     return answer_with
 
 
+@pytest.mark.parametrize(
+    ("service", "seconds", "times"),
+    [
+        (ServiceName.OLLAMA, models.SECONDS_HERE, 1),
+        *((name, models.SECONDS, 0) for name in SERVICES),
+    ],
+)
+def test_a_model_on_this_computer_has_more_time_and_is_asked_once(
+    service: ServiceName,
+    seconds: int,
+    times: int,
+    refusing: Callable[[int], list[httpx2.Request]],
+) -> None:
+    sent = refusing(500)
+    with pytest.raises(ModelFailure):
+        start(_choice(service), "secret").ask("Hello", scope=ORDERS, limits=MANY)
+    assert sent[0].extensions["timeout"]["read"] == seconds
+    assert not times or len(sent) == times
+
+
 @pytest.mark.parametrize(("service", "host"), SERVICES.items())
 def test_each_service_gets_its_key_at_its_address(
     service: ServiceName,
