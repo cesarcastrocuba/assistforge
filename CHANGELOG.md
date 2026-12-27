@@ -11,4 +11,6 @@
 - Search with whole questions and citations, without AI.
 - Private data changed for labels before it is sent.
 - The numbers of an answer that have no source.
+- `scripts/ask_real.py` tries a real model: it asks for the key without showing it, and also checks
+  that the model reads with a tool and goes on with a conversation.
 - Packs, found by entry point.
