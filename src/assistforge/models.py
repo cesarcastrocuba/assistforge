@@ -19,12 +19,15 @@ from pydantic_ai.exceptions import (
     UsageLimitExceeded,
 )
 from pydantic_ai.models import Model
+from pydantic_ai.settings import ModelSettings
 
 from assistforge.replies import Reason
 from assistforge.services import Choice, ServiceName
 
 SECONDS: Final = 180
-"""A model on a small computer is slow."""
+"""The most a service on the internet can take for each thing it writes."""
+SECONDS_HERE: Final = 1200
+"""A model on this computer can be much slower: without a graphics card, some words a second."""
 NO_KEY: Final = "none"
 """What a service on this computer gets as its key: it asks for none."""
 
@@ -63,12 +66,19 @@ def make_model(choice: Choice, key: str | None) -> MakeModel:
     return make
 
 
+def _patience(choice: Choice) -> ModelSettings:
+    """Return how long to wait. What was slow on this computer is not asked again from zero."""
+    if choice.runs_here:
+        return ModelSettings(timeout=SECONDS_HERE, max_retries=0)
+    return ModelSettings(timeout=SECONDS)
+
+
 def _anthropic(choice: Choice, key: str, client: httpx2.AsyncClient) -> Model:
     from pydantic_ai.models.anthropic import AnthropicModel
     from pydantic_ai.providers.anthropic import AnthropicProvider
 
     provider = AnthropicProvider(base_url=choice.url, api_key=key, http_client=client)
-    return AnthropicModel(choice.model, provider=provider)
+    return AnthropicModel(choice.model, provider=provider, settings=_patience(choice))
 
 
 def _google(choice: Choice, key: str, client: httpx2.AsyncClient) -> Model:
@@ -76,7 +86,7 @@ def _google(choice: Choice, key: str, client: httpx2.AsyncClient) -> Model:
     from pydantic_ai.providers.google import GoogleProvider
 
     provider = GoogleProvider(base_url=choice.url, api_key=key, http_client=client)
-    return GoogleModel(choice.model, provider=provider)
+    return GoogleModel(choice.model, provider=provider, settings=_patience(choice))
 
 
 def _openai(choice: Choice, key: str, client: httpx2.AsyncClient) -> Model:
@@ -85,7 +95,7 @@ def _openai(choice: Choice, key: str, client: httpx2.AsyncClient) -> Model:
 
     provider = OpenAIProvider(base_url=choice.url, api_key=key, http_client=client)
     # OpenAI keeps no copy of the conversation to continue it.
-    private = OpenAIResponsesModelSettings(openai_store=False)
+    private = OpenAIResponsesModelSettings(openai_store=False, timeout=SECONDS)
     return OpenAIResponsesModel(choice.model, provider=provider, settings=private)
 
 
@@ -94,7 +104,7 @@ def _ollama(choice: Choice, key: str, client: httpx2.AsyncClient) -> Model:
     from pydantic_ai.providers.ollama import OllamaProvider
 
     provider = OllamaProvider(base_url=choice.url, api_key=key, http_client=client)
-    return OpenAIChatModel(choice.model, provider=provider)
+    return OpenAIChatModel(choice.model, provider=provider, settings=_patience(choice))
 
 
 def _like_openai(choice: Choice, key: str, client: httpx2.AsyncClient) -> Model:
@@ -108,7 +118,9 @@ def _like_openai(choice: Choice, key: str, client: httpx2.AsyncClient) -> Model:
         openai_chat_supports_max_completion_tokens=False,
         openai_supports_strict_tool_definition=False,
     )
-    return OpenAIChatModel(choice.model, provider=provider, profile=common)
+    return OpenAIChatModel(
+        choice.model, provider=provider, profile=common, settings=_patience(choice)
+    )
 
 
 REASONS: Final[tuple[tuple[type[Exception], Reason], ...]] = (

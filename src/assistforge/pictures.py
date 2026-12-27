@@ -16,7 +16,7 @@ from pydantic_ai.messages import BinaryContent
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RunUsage
 
-from assistforge.models import SECONDS, MakeModel, reason, web
+from assistforge.models import MakeModel, reason, web
 from assistforge.replies import ModelFailure
 from assistforge.text import one_line
 
@@ -84,7 +84,7 @@ async def _see(
                 make(connection),
                 instructions=instructions,
                 output_type=PromptedOutput(_Seen),  # a small model may have no other way
-                model_settings=ModelSettings(max_tokens=MOST_ANSWER, timeout=SECONDS),
+                model_settings=ModelSettings(max_tokens=MOST_ANSWER),
             )
             found = await agent.run(
                 [LOOK, BinaryContent(data=picture, media_type="image/jpeg")],

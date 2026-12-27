@@ -16,7 +16,7 @@ from pydantic_ai.models import Model
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from assistforge import models
-from assistforge.chat import Chat, Limits, start
+from assistforge.chat import AGAIN, Chat, Limits, start
 from assistforge.fields import Line, Word
 from assistforge.masking import Mask, Private
 from assistforge.packs import Effect, Skill, Tool
@@ -210,6 +210,14 @@ def test_it_remembers_the_words_and_not_what_the_tools_gave(
     assert not reply.numbers().unknown  # a tool gave it before
 
 
+def test_later_questions_are_told_to_use_the_tools_again(ask: Ask, model: SmallModel) -> None:
+    ask("Bolts", question="First?")
+    ask("There is no order 78", question="And 78?")
+    ask("Yes", question="Third?", tools=[])
+    told = [str(asked["messages"][0]["content"]) for asked in model.asked]
+    assert [AGAIN in text for text in told] == [False, True, False]
+
+
 def test_another_model_goes_on_with_the_words_only(ask: Ask, model: SmallModel, chat: Chat) -> None:
     ask(("show_order", {"number": "77"}), "Bolts", question="First?")
     other = chat.continued(chat.make, "other")
@@ -396,6 +404,26 @@ def refusing(monkeypatch: pytest.MonkeyPatch) -> Callable[[int], list[httpx2.Req
         return sent
 
     return answer_with
+
+
+@pytest.mark.parametrize(
+    ("service", "seconds", "times"),
+    [
+        (ServiceName.OLLAMA, models.SECONDS_HERE, 1),
+        *((name, models.SECONDS, 0) for name in SERVICES),
+    ],
+)
+def test_a_model_on_this_computer_has_more_time_and_is_asked_once(
+    service: ServiceName,
+    seconds: int,
+    times: int,
+    refusing: Callable[[int], list[httpx2.Request]],
+) -> None:
+    sent = refusing(500)
+    with pytest.raises(ModelFailure):
+        start(_choice(service), "secret").ask("Hello", scope=ORDERS, limits=MANY)
+    assert sent[0].extensions["timeout"]["read"] == seconds
+    assert not times or len(sent) == times
 
 
 @pytest.mark.parametrize(("service", "host"), SERVICES.items())

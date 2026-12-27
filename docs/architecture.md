@@ -31,7 +31,9 @@ product also has without AI. The modules are small and import only those below t
 ## What leaves the computer
 
 - The question, the instructions, the files the person attached, what the tools answer and the
-  earlier questions and answers of the conversation. What the tools gave before is not sent again.
+  earlier questions and answers of the conversation. What the tools gave before is not sent again,
+  so the model is told to use them again. It can still answer without looking: `Reply.steps` is then
+  empty, and a product can say so.
 - Only to the address of the service chosen: https, or this computer. No redirection is
   followed, and an environment variable of another program does not change the address.
 - `Chat.said` is what another model would be sent to go on. The product asks the person first;
@@ -55,6 +57,9 @@ product also has without AI. The modules are small and import only those below t
 
 `ModelFailure` has a `Reason` and never the words of the service, which could hold a part of the
 key. The product words each reason in the language of its user.
+
+A service has 3 minutes for each thing it writes. A model on this computer has 20, because without
+a graphics card it writes some words a second, and it is not asked again if it takes longer.
 
 ## Writing a pack
 

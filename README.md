@@ -19,7 +19,7 @@ What does not need AI needs nothing but Python, so a product can use it with AI 
 ## Install
 
 ```bash
-pip install "assistforge[anthropic] @ git+https://github.com/cesarcastrocuba/assistforge"
+pip install "assistforge[anthropic] @ git+https://github.com/cesarcastrocuba/assistforge@v0.1.0"
 ```
 
 The extras are `anthropic`, `google`, `openai` (also LM Studio, Ollama and other services) and
