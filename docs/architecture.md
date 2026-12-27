@@ -31,7 +31,9 @@ product also has without AI. The modules are small and import only those below t
 ## What leaves the computer
 
 - The question, the instructions, the files the person attached, what the tools answer and the
-  earlier questions and answers of the conversation. What the tools gave before is not sent again.
+  earlier questions and answers of the conversation. What the tools gave before is not sent again,
+  so the model is told to use them again. It can still answer without looking: `Reply.steps` is then
+  empty, and a product can say so.
 - Only to the address of the service chosen: https, or this computer. No redirection is
   followed, and an environment variable of another program does not change the address.
 - `Chat.said` is what another model would be sent to go on. The product asks the person first;

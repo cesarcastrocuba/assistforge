@@ -14,4 +14,5 @@
 - `scripts/ask_real.py` tries a real model: it asks for the key without showing it, and also checks
   that the model reads with a tool and goes on with a conversation.
 - A model on this computer has 20 minutes for each thing it writes, and a service 3.
+- A model is told to use the tools again in each question of a conversation.
 - Packs, found by entry point.

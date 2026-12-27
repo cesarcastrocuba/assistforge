@@ -103,6 +103,8 @@ def main() -> int:
         good = reply is not None and is_good(reply)
         wrong += not good
         print(f"{'ok   ' if good else 'WRONG'} {question}")
+        if reply and not good and not reply.steps and not reply.out_of_scope:
+            print("      it used no tool")
         if reply:
             tokens += reply.tokens
             print(f"      {reply.text[:200]!r}")

@@ -16,7 +16,7 @@ from pydantic_ai.models import Model
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from assistforge import models
-from assistforge.chat import Chat, Limits, start
+from assistforge.chat import AGAIN, Chat, Limits, start
 from assistforge.fields import Line, Word
 from assistforge.masking import Mask, Private
 from assistforge.packs import Effect, Skill, Tool
@@ -208,6 +208,14 @@ def test_it_remembers_the_words_and_not_what_the_tools_gave(
     assert roles == ["system", "user", "assistant", "user"]
     assert chat.said[0] == ("First?", "It has [2Jmany")
     assert not reply.numbers().unknown  # a tool gave it before
+
+
+def test_later_questions_are_told_to_use_the_tools_again(ask: Ask, model: SmallModel) -> None:
+    ask("Bolts", question="First?")
+    ask("There is no order 78", question="And 78?")
+    ask("Yes", question="Third?", tools=[])
+    told = [str(asked["messages"][0]["content"]) for asked in model.asked]
+    assert [AGAIN in text for text in told] == [False, True, False]
 
 
 def test_another_model_goes_on_with_the_words_only(ask: Ask, model: SmallModel, chat: Chat) -> None:
