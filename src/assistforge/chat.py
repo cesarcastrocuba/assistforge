@@ -223,10 +223,16 @@ class Chat:
             self._sent(about.replace("{names}", names)),
         ]
         for item in attachments:
-            pages = [f"Page {number}:\n{text}" for number, text in enumerate(item.pages, 1)]
+            numbers = item.page_numbers or range(1, len(item.pages) + 1)
+            pages = [
+                f"Page {number}:\n{text}" for number, text in zip(numbers, item.pages, strict=False)
+            ]
             text = "\n\n".join(pages) or item.text
             parts.append(self._sent(f"File {one_line(item.name)}:\n{text}"))
-            parts += [BinaryContent(data=data, media_type="image/jpeg") for data in item.pictures]
+            for place, data in enumerate(item.pictures):
+                if item.page_numbers:
+                    parts.append(f"Picture of page {item.page_numbers[place]}:")
+                parts.append(BinaryContent(data=data, media_type="image/jpeg"))
         return parts
 
     def _history(self) -> list[ModelMessage]:

@@ -19,10 +19,24 @@ class Attachment:
     """JPEG images: a photo, or each page."""
     words: str = field(default="", repr=False)
     """The text behind the pictures. It is not sent: it only says where a number comes from."""
+    page_numbers: tuple[int, ...] = ()
+    """The page of the document that each of ``pages`` and of ``pictures`` is, if the file is only
+    a part of it. Without them, ``pages`` count from 1 and pictures have no number."""
+
+    def __post_init__(self) -> None:
+        """Refuse numbers that do not say the page of everything there is.
+
+        Raises:
+            ValueError: If there is not one number, from 1, for each page and picture.
+        """
+        counts = {len(self.pages), len(self.pictures)} - {0}
+        if self.page_numbers and (counts != {len(self.page_numbers)} or min(self.page_numbers) < 1):
+            raise ValueError("page_numbers needs one number, from 1, for each page and picture")
 
     def sources(self) -> tuple[Source, ...]:
         """Return where its numbers are."""
-        texts = (self.name, self.text, *self.pages, self.words)
+        cited = " ".join(str(number) for number in self.page_numbers)
+        texts = (self.name, self.text, *self.pages, self.words, cited)
         return tuple(Source(text, Origin.DOCUMENT) for text in texts if text)
 
 

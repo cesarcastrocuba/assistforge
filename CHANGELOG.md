@@ -6,6 +6,7 @@
   question.
 - Answers only about the subject that each product declares.
 - The same tools for an assistant from outside, by MCP.
+- Files with their real page numbers, also when only some pages are attached.
 - Tables of pictures.
 - Search with whole questions and citations, without AI.
 - Private data changed for labels before it is sent.
