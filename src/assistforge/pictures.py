@@ -13,10 +13,9 @@ from pydantic import BaseModel, Field
 from pydantic_ai import Agent, PromptedOutput, UsageLimits
 from pydantic_ai.exceptions import AgentRunError
 from pydantic_ai.messages import BinaryContent
-from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RunUsage
 
-from assistforge.models import MakeModel, reason, web
+from assistforge.models import MakeModel, reason, web, writing
 from assistforge.replies import ModelFailure
 from assistforge.text import one_line
 
@@ -80,11 +79,12 @@ async def _see(
 ) -> _Seen | Exception:
     async with web() as connection:
         try:
+            model = make(connection)
             agent = Agent(
-                make(connection),
+                model,
                 instructions=instructions,
                 output_type=PromptedOutput(_Seen),  # a small model may have no other way
-                model_settings=ModelSettings(max_tokens=MOST_ANSWER),
+                model_settings=writing(model, MOST_ANSWER),
             )
             found = await agent.run(
                 [LOOK, BinaryContent(data=picture, media_type="image/jpeg")],

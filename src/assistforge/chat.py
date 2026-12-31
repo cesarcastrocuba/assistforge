@@ -25,11 +25,10 @@ from pydantic_ai.messages import (
     UserContent,
     UserPromptPart,
 )
-from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RunUsage
 
 from assistforge.masking import Mask
-from assistforge.models import MakeModel, make_model, reason, web
+from assistforge.models import MakeModel, make_model, reason, web, writing
 from assistforge.numbers import Origin, Source
 from assistforge.packs import Tool
 from assistforge.replies import Attachment, ModelFailure, Reason, Reply, Step
@@ -63,7 +62,7 @@ class Limits:
     turns: int = 12
     """Times the model can go on after a tool answers."""
     answer: int = 4000
-    """Tokens of each thing it writes."""
+    """Tokens of each thing it writes, besides what it thinks for the effort of the choice."""
 
 
 @dataclass(slots=True)
@@ -192,11 +191,12 @@ class Chat:
                 for item in (await client.list_tools()).tools
             ]
             try:
+                model = self.make(connection)
                 agent = Agent(
-                    self.make(connection),
+                    model,
                     instructions=told,
                     tools=offered,
-                    model_settings=ModelSettings(max_tokens=limits.answer),
+                    model_settings=writing(model, limits.answer),
                 )
                 found = await agent.run(
                     prompt,

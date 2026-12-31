@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "assistforge"
-version = "0.1.0"
+version = "0.2.0"
 description = "The common AI engine of the forges: any model, closed lists of tools, search with citations, private data masked"
 readme = "README.md"
 requires-python = ">=3.14"

@@ -7,7 +7,7 @@ product  ->  its pack  ->  AssistForge  ->  the service the person chose
 A pack holds no logic of the product: each tool is a thin connector to an operation that the
 product also has without AI. The modules are small and import only those below them:
 `text`, then `numbers`, `passages`, `masking`, `scope` and `services`, then `packs` and `replies`, then
-`search`, and with AI installed `server`, `models`, `chat` and `pictures`.
+`search`, and with AI installed `server`, `models`, `catalog`, `chat` and `pictures`.
 
 ## What a model can do
 
@@ -53,13 +53,28 @@ product also has without AI. The modules are small and import only those below t
 - Text in files, documents and names is told to the model as data. That lowers the risk that it
   follows an instruction hidden there; the limit that holds is the list of tools.
 
+## The model chosen
+
+- `offered_models` asks the service itself, with its key and nothing of the person. What a service
+  does not say is `None`. The list of OpenAI has only names, so those of models that do not talk are
+  left out by their words: a person must be able to write another name.
+- `Offered.context` is what a model reads at a time. **Ollama leaves out what does not fit and says
+  nothing**, and without a setting it can give a model as little as 4,096 tokens. For Ollama and LM
+  Studio it is how the model is set up now, not what it could read; it is `None` if nobody set it and
+  the model is not in memory. After a question, `look_at` knows.
+- The engine cannot set the context of a model of this computer: the interface has no way to ask it.
+- `Effort` goes to each service as it wants it. `NONE` is as little as the model can, which for some is
+  not nothing. Ollama refuses an effort for a model that does not think. The documents of LM Studio do
+  not say that it reads it in this interface, so it may do nothing there.
+
 ## Failures
 
 `ModelFailure` has a `Reason` and never the words of the service, which could hold a part of the
 key. The product words each reason in the language of its user.
 
-A service has 3 minutes for each thing it writes. A model on this computer has 20, because without
-a graphics card it writes some words a second, and it is not asked again if it takes longer.
+A service has 3 minutes for each thing it writes, and 10 with a medium or high effort. A model on
+this computer has 20, because without a graphics card it writes some words a second, and it is not
+asked again if it takes longer.
 
 ## Writing a pack
 
