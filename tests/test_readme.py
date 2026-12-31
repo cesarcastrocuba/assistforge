@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from assistforge import chat
+from assistforge import catalog, chat
 from assistforge.packs import Pack
 from assistforge.replies import Reply
 
@@ -24,6 +24,15 @@ def test_the_search_finds_what_the_readme_says(capsys: pytest.CaptureFixture[str
 def test_the_question_of_the_readme_can_be_asked(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(chat.Chat, "ask", lambda *_, **__: Reply("1,250 or 9000"))
     exec(_examples("README.md")[1], {})  # noqa: S102 - our own documentation
+
+
+def test_the_models_of_the_readme_can_be_listed(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    found = (catalog.Offered("small", context=4096),)
+    monkeypatch.setattr(catalog, "offered_models", lambda _: found)
+    exec(_examples("README.md")[2], {})  # noqa: S102 - our own documentation
+    assert capsys.readouterr().out == "small 4096 None None\n"
 
 
 def test_the_pack_of_the_guide_is_one() -> None:

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0] - 2026-12-31
+
+- `catalog.offered_models` asks a service which models it offers, and says what the service says of
+  each one: the tokens it reads at a time, and if it uses tools, reads pictures and thinks.
+- `catalog.look_at` asks the same of the model chosen.
+- `Choice.effort`: how much the model thinks before it answers. What it thinks does not take the
+  room of the answer, and a service has more time for it.
+
 ## [0.1.0] - 2026-12-27
 
 - Conversations with a model of any service, with a closed list of tools and a limit for each

@@ -34,6 +34,16 @@ USUAL_ADDRESSES: Final = {
 }
 
 
+class Effort(StrEnum):
+    """How much a model thinks before it answers: more takes longer and uses more tokens."""
+
+    NONE = "none"
+    """As little as the model can."""
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
 class AddressError(ValueError):
     """The address is not safe to send anything to."""
 
@@ -56,6 +66,8 @@ class Choice:
     model: str
     address: str = ""
     """Only for a service without an address of its own; empty for its usual one."""
+    effort: Effort | None = None
+    """``None`` for what the model does by itself."""
 
     def __post_init__(self) -> None:
         """Refuse a choice that would send something to the wrong place, or in the clear.

@@ -4,6 +4,7 @@ It costs what the service charges for some fourteen short questions. The key is 
 variable ASSISTFORGE_KEY or typed when it is asked for, never from the command line:
 
     python scripts/ask_real.py ollama the-name-of-a-model
+    python scripts/ask_real.py ollama                    (only lists the models that it has)
     python scripts/ask_real.py other the-name-of-a-model https://the.address/v1
 
 What it prints can be shared: it never has the key.
@@ -17,6 +18,7 @@ from collections.abc import Callable
 from getpass import getpass
 from io import TextIOWrapper
 
+from assistforge.catalog import offered_models
 from assistforge.chat import Chat, Limits, start
 from assistforge.packs import Tool
 from assistforge.replies import ModelFailure, Reply
@@ -81,6 +83,10 @@ def main() -> int:
     # An answer can have a letter that the terminal of Windows cannot write.
     if isinstance(sys.stdout, TextIOWrapper):
         sys.stdout.reconfigure(errors="replace")
+    if len(sys.argv) == 2:
+        for item in offered_models(ServiceName(sys.argv[1]), os.environ.get("ASSISTFORGE_KEY")):
+            print(item)
+        return 0
     service, model, *address = sys.argv[1:]
     choice = Choice(ServiceName(service), model, *address)
     key = os.environ.get("ASSISTFORGE_KEY")

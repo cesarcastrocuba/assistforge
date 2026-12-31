@@ -6,6 +6,7 @@ AssistForge brings what is the same for all of them:
 | Part | What it does | Needs AI installed |
 | --- | --- | --- |
 | `chat` | A conversation with a model of Anthropic, Google, OpenAI, LM Studio, Ollama or any service with the interface of OpenAI, with a limit for each question | Yes |
+| `catalog` | The models that a service offers now, and what it says of each one | Yes |
 | `server` | The same closed list of tools for an assistant from outside, by MCP | Yes |
 | `pictures` | The table of a picture, read by a model that has no tools | Yes |
 | `scope` | Answers only about the subject of the product, and a fixed answer for the rest | No |
@@ -19,7 +20,7 @@ What does not need AI needs nothing but Python, so a product can use it with AI 
 ## Install
 
 ```bash
-pip install "assistforge[anthropic] @ git+https://github.com/cesarcastrocuba/assistforge@v0.1.0"
+pip install "assistforge[anthropic] @ git+https://github.com/cesarcastrocuba/assistforge@v0.2.0"
 ```
 
 The extras are `anthropic`, `google`, `openai` (also LM Studio, Ollama and other services) and
@@ -63,6 +64,17 @@ reply = chat.ask(
 )
 print(reply.text)  # with the name; the model saw [CLIENT_1]
 print(reply.numbers().unknown)  # numbers that no tool, file or question gave
+```
+
+## Choose a model
+
+```python
+from assistforge.catalog import offered_models
+from assistforge.services import Choice, Effort, ServiceName
+
+for model in offered_models(ServiceName.OLLAMA):  # those installed on this computer
+    print(model.name, model.context, model.tools, model.thinks)
+choice = Choice(ServiceName.OLLAMA, "the-name-of-a-model", effort=Effort.LOW)
 ```
 
 More in [How it works](docs/architecture.md). The rules it keeps, and why, are in
