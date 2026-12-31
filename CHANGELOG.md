@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.0] - Unreleased
+## [0.2.0] - 2026-12-31
 
 - `catalog.offered_models` asks a service which models it offers, and says what the service says of
   each one: the tokens it reads at a time, and if it uses tools, reads pictures and thinks.
